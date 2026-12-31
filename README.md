@@ -155,3 +155,10 @@ func main() {
 
 More examples can be found in the [examples](https://github.com/node-real/megafuel-client-example).
 
+## HTTP redirects and errors
+
+The default HTTP client rejects redirects for Sponsor and Paymaster RPC calls. If you supply a custom HTTP client with `rpc.WithHTTPClient`, configure its redirect policy to keep authenticated requests and signed transactions on their intended endpoint. SDK errors preserve HTTP status and JSON-RPC codes without exposing the original request or response details.
+
+## Tests
+
+Run `go test ./...` for offline tests. The optional BSC Testnet suite, `go test -tags=integration ./test/...`, uses the `OPEN_PLATFORM_PRIVATE_KEY` and `YOUR_PRIVATE_KEY` environment variables and can submit transactions and change test policy state.
