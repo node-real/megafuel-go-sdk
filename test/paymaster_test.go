@@ -1,3 +1,5 @@
+//go:build integration
+
 package test
 
 import (
@@ -19,6 +21,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/node-real/megafuel-go-sdk/internal/rpcsafe"
 	"github.com/node-real/megafuel-go-sdk/pkg/paymasterclient"
 )
 
@@ -44,12 +47,12 @@ func setupCommon(t *testing.T) (*ethclient.Client, string, string, error) {
 	}
 
 	// Connect to an Ethereum node (for transaction assembly)
-	client, err := ethclient.Dial(fmt.Sprintf("https://bsc-testnet.nodereal.io/v1/%s", key))
+	chainRPC, err := rpcsafe.Dial(context.Background(), fmt.Sprintf("https://bsc-testnet.nodereal.io/v1/%s", key))
 	if err != nil {
 		return nil, "", "", fmt.Errorf("failed to connect to the Ethereum network: %v", err)
 	}
 
-	return client, key, yourPrivateKey, nil
+	return ethclient.NewClient(chainRPC.Client), key, yourPrivateKey, nil
 }
 
 // paymasterSetup initializes a standard paymaster client using the environment variable.
@@ -105,7 +108,7 @@ func TestPaymasterAPI(t *testing.T) {
 
 	// Fetch the current nonce for the account to ensure the transaction can be processed sequentially.
 	nonce, err := client.PendingNonceAt(context.Background(), fromAddress)
-	require.NoError(t, err, "Failed to get nonce")
+	require.NoError(t, rpcsafe.Sanitize(err), "Failed to get nonce")
 
 	// Define the recipient Ethereum address.
 	toAddress := common.HexToAddress(RECIPIENT_ADDRESS)
@@ -136,7 +139,7 @@ func TestPaymasterAPI(t *testing.T) {
 
 	// Retrieve the blockchain ID to ensure that the transaction is signed correctly.
 	chainID, err := client.ChainID(context.Background())
-	require.NoError(t, err, "Failed to get chain ID")
+	require.NoError(t, rpcsafe.Sanitize(err), "Failed to get chain ID")
 
 	// Sign the transaction using the provided private key and the current chain ID.
 	signedTx, err := types.SignTx(tx, types.NewEIP155Signer(chainID), privateKey)
@@ -206,7 +209,7 @@ func TestPrivatePolicyGaslessTransaction(t *testing.T) {
 
 	// Fetch the current nonce for the account to ensure the transaction can be processed sequentially.
 	nonce, err := client.PendingNonceAt(context.Background(), fromAddress)
-	require.NoError(t, err, "Failed to get nonce")
+	require.NoError(t, rpcsafe.Sanitize(err), "Failed to get nonce")
 
 	// Define the recipient Ethereum address.
 	toAddress := common.HexToAddress(RECIPIENT_ADDRESS)
@@ -237,7 +240,7 @@ func TestPrivatePolicyGaslessTransaction(t *testing.T) {
 
 	// Retrieve the blockchain ID to ensure that the transaction is signed correctly.
 	chainID, err := client.ChainID(context.Background())
-	require.NoError(t, err, "Failed to get chain ID")
+	require.NoError(t, rpcsafe.Sanitize(err), "Failed to get chain ID")
 
 	// Sign the transaction using the provided private key and the current chain ID.
 	signedTx, err := types.SignTx(tx, types.NewEIP155Signer(chainID), privateKey)

@@ -8,6 +8,8 @@ import (
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/rpc"
 	"github.com/gofrs/uuid"
+
+	"github.com/node-real/megafuel-go-sdk/internal/rpcsafe"
 )
 
 type Client interface {
@@ -31,14 +33,15 @@ type Client interface {
 }
 
 type client struct {
-	c                 *rpc.Client
+	c                 *rpcsafe.Client
 	PrivatePolicyUUID *string
 }
 
 // New creates a new Client with the given URL and options.
+// Its default HTTP client rejects redirects.
 // The URL is typically in the format of https://bsc-megafuel.nodereal.io/
 func New(ctx context.Context, url string, options ...rpc.ClientOption) (Client, error) {
-	c, err := rpc.DialOptions(ctx, url, options...)
+	c, err := rpcsafe.Dial(ctx, url, options...)
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +53,7 @@ func New(ctx context.Context, url string, options ...rpc.ClientOption) (Client, 
 // The URL for this function should be in the format:
 // https://open-platform-ap.nodereal.io/{$apikey}/megafuel
 func NewPrivatePaymaster(ctx context.Context, url, privatePolicyUUID string, options ...rpc.ClientOption) (Client, error) {
-	c, err := rpc.DialOptions(ctx, url, options...)
+	c, err := rpcsafe.Dial(ctx, url, options...)
 	if err != nil {
 		return nil, err
 	}

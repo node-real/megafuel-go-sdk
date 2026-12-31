@@ -6,6 +6,8 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/rpc"
 	"github.com/gofrs/uuid"
+
+	"github.com/node-real/megafuel-go-sdk/internal/rpcsafe"
 )
 
 type Client interface {
@@ -25,11 +27,12 @@ type Client interface {
 }
 
 type client struct {
-	c *rpc.Client
+	c *rpcsafe.Client
 }
 
+// New creates a Sponsor client. Its default HTTP client rejects redirects.
 func New(ctx context.Context, url string, options ...rpc.ClientOption) (Client, error) {
-	c, err := rpc.DialOptions(ctx, url, options...)
+	c, err := rpcsafe.Dial(ctx, url, options...)
 	if err != nil {
 		return nil, err
 	}
